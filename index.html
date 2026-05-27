@@ -1,0 +1,570 @@
+
+<h2 class="sr-only">App interativo do e-book ChatGPT do Zero ao Profissional da MENTE.IA — navegue pelos 10 capítulos, copie prompts prontos e acompanhe seu progresso de leitura</h2>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --roxo:#7F77DD;--roxo-esc:#3C3489;--roxo-bg:#EEEDFE;
+  --verde:#1D9E75;--verde-bg:#E1F5EE;
+  --amber:#BA7517;--amber-bg:#FAEEDA;
+  --coral:#993C1D;--coral-bg:#FAECE7;
+}
+.app{font-family:var(--font-sans);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-primary)}
+
+/* ── Header ── */
+.app-header{background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.header-left{display:flex;align-items:center;gap:10px}
+.logo-pill{background:#EEEDFE;color:#3C3489;font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px}
+.header-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.header-sub{font-size:12px;color:var(--color-text-secondary)}
+.progress-wrap{display:flex;align-items:center;gap:8px}
+.progress-bar{width:100px;height:4px;background:var(--color-border-tertiary);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:var(--roxo);border-radius:2px;transition:width .4s ease}
+.progress-label{font-size:12px;color:var(--color-text-secondary);white-space:nowrap}
+
+/* ── Layout ── */
+.app-body{display:grid;grid-template-columns:200px 1fr;min-height:520px}
+
+/* ── Sidebar ── */
+.sidebar{border-right:0.5px solid var(--color-border-tertiary);overflow-y:auto;max-height:520px}
+.sidebar-section{padding:10px 0}
+.sidebar-label{font-size:11px;font-weight:500;color:var(--color-text-tertiary);padding:4px 14px 6px;letter-spacing:.5px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 14px;cursor:pointer;transition:background .15s;border-left:2px solid transparent}
+.nav-item:hover{background:var(--color-background-secondary)}
+.nav-item.active{background:var(--color-background-secondary);border-left-color:var(--roxo)}
+.nav-num{font-size:11px;color:var(--color-text-tertiary);min-width:18px}
+.nav-text{font-size:13px;color:var(--color-text-secondary);line-height:1.3;flex:1}
+.nav-item.active .nav-text{color:var(--color-text-primary);font-weight:500}
+.nav-check{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--color-border-secondary);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.nav-check.done{background:var(--roxo);border-color:var(--roxo)}
+.nav-check.done::after{content:'';width:5px;height:5px;background:#fff;border-radius:50%}
+
+/* ── Content ── */
+.content{overflow-y:auto;max-height:520px;padding:24px 28px}
+.chap-eyebrow{font-size:11px;font-weight:500;color:var(--roxo);letter-spacing:.8px;margin-bottom:8px}
+.chap-title{font-size:20px;font-weight:500;color:var(--color-text-primary);line-height:1.25;margin-bottom:18px}
+.chap-body{font-size:14px;color:var(--color-text-secondary);line-height:1.75;margin-bottom:16px}
+.chap-body strong{color:var(--color-text-primary);font-weight:500}
+.section-title{font-size:15px;font-weight:500;color:var(--color-text-primary);margin:22px 0 10px}
+.section-body{font-size:14px;color:var(--color-text-secondary);line-height:1.75;margin-bottom:14px}
+
+/* ── Caixas ── */
+.box{border-radius:var(--border-radius-md);padding:14px 16px;margin:16px 0;border-left:3px solid transparent;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0}
+.box-roxo{background:var(--roxo-bg);border-left-color:var(--roxo)}
+.box-verde{background:var(--verde-bg);border-left-color:var(--verde)}
+.box-amber{background:var(--amber-bg);border-left-color:var(--amber)}
+.box-coral{background:var(--coral-bg);border-left-color:var(--coral)}
+.box-label{font-size:11px;font-weight:500;margin-bottom:6px}
+.box-roxo .box-label{color:var(--roxo-esc)}
+.box-verde .box-label{color:#085041}
+.box-amber .box-label{color:var(--amber)}
+.box-coral .box-label{color:var(--coral)}
+.box-text{font-size:13px;line-height:1.65;color:var(--color-text-secondary)}
+
+/* ── Prompt cards ── */
+.prompt-card{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);margin:12px 0;overflow:hidden}
+.prompt-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.prompt-badge{font-size:11px;font-weight:500;color:var(--roxo);background:#EEEDFE;padding:2px 8px;border-radius:20px}
+.copy-btn{font-size:12px;color:var(--color-text-secondary);background:none;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:4px 10px;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all .15s}
+.copy-btn:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.copy-btn.copied{color:var(--verde);border-color:var(--verde)}
+.prompt-desc{font-size:12px;color:var(--color-text-secondary);padding:6px 14px 0}
+.prompt-text{font-family:var(--font-mono);font-size:12px;color:var(--color-text-primary);padding:10px 14px;line-height:1.6;background:var(--color-background-primary);border-top:0.5px solid var(--color-border-tertiary);margin-top:6px;white-space:pre-wrap;word-break:break-word}
+
+/* ── Lists ── */
+.bullet-list{margin:10px 0 14px;padding-left:0;list-style:none}
+.bullet-list li{font-size:14px;color:var(--color-text-secondary);padding:4px 0 4px 20px;position:relative;line-height:1.6}
+.bullet-list li::before{content:'•';position:absolute;left:6px;color:var(--roxo);font-weight:500}
+.num-list{margin:10px 0 14px;padding-left:0;counter-reset:nl;list-style:none}
+.num-list li{font-size:14px;color:var(--color-text-secondary);padding:4px 0 4px 24px;position:relative;line-height:1.6;counter-increment:nl}
+.num-list li::before{content:counter(nl)'.';position:absolute;left:2px;color:var(--roxo);font-weight:500;font-size:13px}
+
+/* ── Table ── */
+.compare-table{width:100%;border-collapse:collapse;font-size:13px;margin:14px 0}
+.compare-table th{background:#EEEDFE;color:#3C3489;font-weight:500;padding:8px 12px;text-align:left;font-size:12px}
+.compare-table td{padding:8px 12px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary);vertical-align:top}
+.compare-table tr:last-child td{border-bottom:none}
+.compare-table tr:nth-child(even) td{background:var(--color-background-secondary)}
+
+/* ── Chapter footer ── */
+.chap-footer{margin-top:28px;padding-top:18px;border-top:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mark-btn{font-size:13px;color:var(--verde);background:var(--verde-bg);border:0.5px solid #5DCAA5;border-radius:var(--border-radius-md);padding:8px 16px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .15s}
+.mark-btn:hover{background:#9FE1CB}
+.mark-btn.done{background:var(--verde);color:#fff;border-color:var(--verde)}
+.nav-btns{display:flex;gap:8px}
+.nav-btn{font-size:13px;color:var(--color-text-secondary);background:none;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:8px 14px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:4px}
+.nav-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.nav-btn:disabled{opacity:.35;cursor:default}
+
+/* ── Stats bar (cover) ── */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;text-align:center}
+.stat-val{font-size:22px;font-weight:500;color:var(--color-text-primary);line-height:1}
+.stat-label{font-size:11px;color:var(--color-text-secondary);margin-top:4px}
+
+/* ── Bonus badge ── */
+.bonus-badge{display:inline-flex;align-items:center;gap:6px;background:#FAEEDA;color:#633806;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;margin-bottom:10px}
+</style>
+
+<div class="app">
+
+<div class="app-header">
+  <div class="header-left">
+    <span class="logo-pill">MENTE.IA</span>
+    <div>
+      <div class="header-title">ChatGPT do Zero ao Profissional</div>
+      <div class="header-sub">Edição 2025 · 10 capítulos · 50 prompts</div>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    <span class="progress-label" id="prog-label">0 / 10</span>
+  </div>
+</div>
+
+<div class="app-body">
+
+<div class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Sumário</div>
+    <div class="nav-item active" onclick="goTo(0)" id="nav-0">
+      <span class="nav-num">—</span>
+      <span class="nav-text">Capa & introdução</span>
+      <span class="nav-check" id="chk-0"></span>
+    </div>
+    <div class="nav-item" onclick="goTo(1)" id="nav-1">
+      <span class="nav-num">01</span>
+      <span class="nav-text">O que é o ChatGPT</span>
+      <span class="nav-check" id="chk-1"></span>
+    </div>
+    <div class="nav-item" onclick="goTo(2)" id="nav-2">
+      <span class="nav-num">02</span>
+      <span class="nav-text">Configurando o ambiente</span>
+      <span class="nav-check" id="chk-2"></span>
+    </div>
+    <div class="nav-item" onclick="goTo(3)" id="nav-3">
+      <span class="nav-num">03</span>
+      <span class="nav-text">A arte dos prompts</span>
+      <span class="nav-check" id="chk-3"></span>
+    </div>
+    <div class="nav-item" onclick="goTo(4)" id="nav-4">
+      <span class="nav-num">04</span>
+      <span class="nav-text">ChatGPT no trabalho</span>
+      <span class="nav-check" id="chk-4"></span>
+    </div>
+    <div class="nav-item" onclick="goTo(5)" id="nav-5">
+      <span class="nav-num">05</span>
+      <span class="nav-text">ChatGPT para estudos</span>
+      <span class="nav-check" id="chk-5"></span>
+    </div>
+    <div class="nav-item" onclick="goTo(6)" id="nav-6">
+      <span class="nav-num">06</span>
+      <span class="nav-text">Comunicação profissional</span>
+      <span class="nav-check" id="chk-6"></span>
+    </div>
+    <div class="nav-item" onclick="goTo(7)" id="nav-7">
+      <span class="nav-num">07</span>
+      <span class="nav-text">Criatividade e conteúdo</span>
+      <span class="nav-check" id="chk-7"></span>
+    </div>
+    <div class="nav-item" onclick="goTo(8)" id="nav-8">
+      <span class="nav-num">08</span>
+      <span class="nav-text">Técnicas avançadas</span>
+      <span class="nav-check" id="chk-8"></span>
+    </div>
+    <div class="nav-item" onclick="goTo(9)" id="nav-9">
+      <span class="nav-num">09</span>
+      <span class="nav-text">Segurança e privacidade</span>
+      <span class="nav-check" id="chk-9"></span>
+    </div>
+    <div class="nav-item" onclick="goTo(10)" id="nav-10">
+      <span class="nav-num">10</span>
+      <span class="nav-text">Plano de 30 dias</span>
+      <span class="nav-check" id="chk-10"></span>
+    </div>
+  </div>
+</div>
+
+<div class="content" id="content-area"></div>
+
+</div>
+</div>
+
+<script>
+const CHAPTERS = [
+
+{id:0, eyebrow:'', title:'ChatGPT do Zero ao Profissional', html:`
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-val">10</div><div class="stat-label">Capítulos</div></div>
+  <div class="stat-card"><div class="stat-val">50</div><div class="stat-label">Prompts prontos</div></div>
+  <div class="stat-card"><div class="stat-val">30</div><div class="stat-label">Dias de plano</div></div>
+</div>
+<p class="chap-body">Imagine dois profissionais com o mesmo cargo, a mesma formação e o mesmo salário. Daqui a três anos, um deles vai ter dobrado sua produtividade, escalado na carreira e ainda ter mais tempo para a família. O outro vai estar trabalhando as mesmas horas, entregando os mesmos resultados — e se perguntando por que ficou para trás.</p>
+<p class="chap-body">A diferença não será talento, inteligência ou esforço. Será uma única decisão: <strong>aprender a usar Inteligência Artificial como uma extensão do próprio cérebro.</strong></p>
+<div class="box box-roxo"><div class="box-label">Dado de impacto</div><div class="box-text">Um estudo da McKinsey Global Institute (2024) revelou que profissionais que integram IA generativa ao trabalho completam tarefas complexas em 37% menos tempo e produzem resultados com qualidade significativamente superior.</div></div>
+<p class="chap-body">Este e-book é o atalho que você precisava. Não é um manual técnico. É um guia prático, direto e aplicável — escrito para quem quer resultados reais.</p>
+<p class="chap-body">Em cada capítulo você vai encontrar: conceitos em linguagem simples, exemplos reais e aplicáveis, prompts prontos para copiar, exercícios práticos e dicas avançadas sinalizadas com <strong>★</strong>.</p>
+`},
+
+{id:1, eyebrow:'Capítulo 1', title:'O que é o ChatGPT e por que você precisa usá-lo agora', html:`
+<p class="chap-body">Antes de aprender a usar qualquer ferramenta, é fundamental entender o que ela é — e o que ela não é. Muito do que se fala sobre ChatGPT na mídia está errado, exagerado ou simplificado demais.</p>
+<div class="section-title">1.1 — A explicação que ninguém te deu</div>
+<p class="section-body">ChatGPT é um modelo de linguagem de grande escala (LLM). Pense nele como um colaborador extremamente bem-lido, que nunca dorme, nunca reclama e responde em segundos. Ele foi treinado em uma quantidade astronômica de texto humano e aprendeu a gerar respostas que fazem sentido no contexto de uma conversa.</p>
+<div class="box box-verde"><div class="box-label">Analogia</div><div class="box-text">Pense no ChatGPT como um colaborador que leu todos os livros, artigos e documentos disponíveis na internet — e aprendeu a reconhecer padrões nessa informação. Não memorizando tudo, mas entendendo como ideias se conectam e problemas são resolvidos.</div></div>
+<div class="section-title">1.2 — O que pode e o que não pode fazer</div>
+<ul class="bullet-list">
+  <li>Redigir e revisar textos em qualquer tom e estilo</li>
+  <li>Resumir documentos longos em minutos</li>
+  <li>Criar planos, roteiros e estruturas de projetos</li>
+  <li>Analisar dados, identificar padrões e gerar insights</li>
+  <li>Escrever e depurar código de programação</li>
+  <li>Responder perguntas complexas com explicações detalhadas</li>
+  <li>Criar conteúdo para redes sociais, blogs e e-mail marketing</li>
+</ul>
+<div class="box box-amber"><div class="box-label">Limitações importantes</div><div class="box-text">Não acessa internet em tempo real (versão básica) · Não garante 100% de precisão factual · Não lembra conversas anteriores · Não tem empatia genuína</div></div>
+<div class="section-title">1.3 — Versões disponíveis</div>
+<table class="compare-table">
+  <tr><th>Versão</th><th>Para que usar</th></tr>
+  <tr><td>GPT-3.5 (grátis)</td><td>Rascunhos, resumos básicos, respostas rápidas</td></tr>
+  <tr><td>GPT-4o (Plus)</td><td>Análise complexa, criação avançada, melhor qualidade</td></tr>
+  <tr><td>GPT-4o + busca</td><td>Pesquisa com fontes atualizadas e dados recentes</td></tr>
+  <tr><td>GPT-4 Vision</td><td>Análise de imagens, gráficos e documentos digitalizados</td></tr>
+</table>
+<div class="section-title">1.4 — Os 5 mitos desmontados</div>
+<ol class="num-list">
+  <li><strong>Mito:</strong> "O ChatGPT vai substituir meu emprego." <strong>Realidade:</strong> Substitui tarefas, não profissionais. Quem usa IA é mais valioso, não menos.</li>
+  <li><strong>Mito:</strong> "Preciso saber programar." <strong>Realidade:</strong> Falso. Usa linguagem natural como o WhatsApp.</li>
+  <li><strong>Mito:</strong> "As respostas são sempre erradas." <strong>Realidade:</strong> Exagerado. Para tarefas do dia a dia é altamente confiável.</li>
+  <li><strong>Mito:</strong> "É só uma pesquisa melhorada." <strong>Realidade:</strong> Não apenas encontra — cria, adapta, estrutura e transforma.</li>
+  <li><strong>Mito:</strong> "Vou perder minha capacidade de pensar." <strong>Realidade:</strong> É extensão do pensamento, não substituto.</li>
+</ol>
+<div class="section-title">Prompts do capítulo 1</div>`,
+prompts:[
+  {num:'01', desc:'Explorar possibilidades na sua área', text:'Você é um consultor especialista em [insira sua área de atuação]. Me liste 10 formas específicas e práticas de como profissionais da minha área estão usando o ChatGPT para economizar tempo, aumentar resultados e se diferenciar no mercado. Para cada forma, dê um exemplo concreto.'},
+  {num:'02', desc:'Diagnóstico de uso atual', text:'Me faça 5 perguntas para entender como funciona minha rotina de trabalho. Após minhas respostas, você vai me sugerir as 3 tarefas onde o ChatGPT me traria o maior impacto imediato, com explicação do motivo e um prompt de exemplo para cada uma.'},
+  {num:'03', desc:'Aprendizado acelerado', text:'Explique o conceito de [tema] como se eu fosse um iniciante inteligente que nunca teve contato com o assunto. Use analogias do cotidiano, evite jargões e, ao final, me dê 3 perguntas para eu refletir sobre o que aprendi.'},
+]},
+
+{id:2, eyebrow:'Capítulo 2', title:'Criando sua conta e configurando o ambiente ideal', html:`
+<p class="chap-body">A maioria das pessoas abre o ChatGPT, digita uma pergunta qualquer e acha que está usando a ferramenta. Isso é como comprar um carro de corrida e nunca sair da primeira marcha.</p>
+<div class="section-title">2.1 — Criando sua conta em 3 minutos</div>
+<p class="section-body">Acesse <strong>chat.openai.com</strong>. Clique em "Sign up" e escolha entre cadastro por e-mail, Google ou Microsoft. Recomendo usar Google — é mais rápido e evita uma senha a mais.</p>
+<div class="box box-amber"><div class="box-label">Dica de segurança</div><div class="box-text">Use um e-mail pessoal, não o corporativo. Muitas empresas bloqueiam ferramentas de IA por política de TI, e você não quer depender da permissão do empregador para acessar sua conta de estudos.</div></div>
+<div class="section-title">2.2 — Plano gratuito vs. Plus</div>
+<table class="compare-table">
+  <tr><th>Recurso</th><th>Gratuito</th><th>Plus (US$ 20/mês)</th></tr>
+  <tr><td>Modelo</td><td>GPT-3.5</td><td>GPT-4o</td></tr>
+  <tr><td>Velocidade</td><td>Moderada</td><td>Alta sempre</td></tr>
+  <tr><td>Web search</td><td>Não</td><td>Sim</td></tr>
+  <tr><td>Análise de imagens</td><td>Não</td><td>Sim</td></tr>
+  <tr><td>Custom GPTs</td><td>Limitado</td><td>Completo</td></tr>
+</table>
+<div class="section-title">2.3 — Custom Instructions: o segredo dos avançados</div>
+<p class="section-body">Esta é a configuração que 90% dos usuários nunca ativam — e que transforma completamente a qualidade das respostas. Ative em: <strong>seu nome → Customize ChatGPT</strong>.</p>
+<div class="box box-roxo"><div class="box-label">★ Dica avançada</div><div class="box-text">No campo "Como quer as respostas": "Responda sempre em português brasileiro. Seja direto — sem introduções longas. Use listas quando houver 3+ itens. Prefiro exemplos práticos a teoria. Quando não tiver certeza, diga claramente."</div></div>
+<div class="section-title">2.4 — Organizando conversas por projeto</div>
+<ul class="bullet-list">
+  <li>[TRABALHO] — Relatório Q3 2025</li>
+  <li>[ESTUDO] — Aprendizado de Python</li>
+  <li>[CONTEÚDO] — Posts Instagram semana 20</li>
+  <li>[PESSOAL] — Planejamento de viagem</li>
+</ul>
+<div class="section-title">Prompts do capítulo 2</div>`,
+prompts:[
+  {num:'11', desc:'Configurar o contexto de uma nova conversa', text:'Antes de começarmos, deixa eu te dar o contexto: Sou [cargo] em [empresa/setor]. O projeto em que estou trabalhando é [descrição]. O objetivo desta conversa é [resultado esperado]. Restrições importantes: [prazo, tom, formato, público-alvo]. Confirme que entendeu e me faça 1 pergunta de esclarecimento se precisar.'},
+  {num:'12', desc:'Custom Instruction ideal — como quer as respostas', text:'Responda sempre em português brasileiro. Seja direto e objetivo — sem introduções longas ou enrolação. Use listas quando houver 3 ou mais itens. Prefiro exemplos práticos a teoria. Quando não tiver certeza sobre algo, diga claramente. Adapte o nível técnico ao contexto.'},
+]},
+
+{id:3, eyebrow:'Capítulo 3', title:'Como pensar em prompts: a habilidade mais valiosa do século XXI', html:`
+<p class="chap-body">Se há uma coisa que separa um usuário casual de um usuário profissional de IA, é a capacidade de escrever bons prompts. Não é exagero dizer que prompt engineering é uma das habilidades mais rentáveis que você pode desenvolver agora.</p>
+<div class="section-title">3.1 — O framework CRFE</div>
+<p class="section-body">Todo prompt de alta performance tem quatro componentes:</p>
+<div class="box box-roxo"><div class="box-label">C — Contexto</div><div class="box-text">Quem você é, qual é a situação, qual é o projeto. "Sou gerente de marketing de uma startup B2B" / "Estou preparando uma apresentação para investidores" / "O público são profissionais de RH sênior"</div></div>
+<div class="box box-verde"><div class="box-label">R — Resultado esperado</div><div class="box-text">O que exatamente você quer que ele produza. "Crie uma lista de 10 tópicos" / "Escreva em formato de e-mail formal" / "Gere um texto de 300 palavras em tom conversacional"</div></div>
+<div class="box box-amber"><div class="box-label">F — Função / Papel</div><div class="box-text">Diga ao ChatGPT qual especialista ele deve simular. "Atue como um copywriter experiente" / "Você é um coach executivo" / "Simule ser um médico especialista"</div></div>
+<div class="box box-coral"><div class="box-label">E — Exemplos / Restrições</div><div class="box-text">Se possível, mostre um exemplo do que você quer. E sempre liste o que você NÃO quer: "Não use jargão técnico" / "Evite clichês corporativos" / "Aqui está um exemplo do estilo: [cole exemplo]"</div></div>
+<div class="section-title">3.2 — Técnicas avançadas</div>
+<ol class="num-list">
+  <li><strong>Chain of Thought</strong> — Adicione "pense passo a passo" antes de pedir uma conclusão. Melhora dramaticamente análises e resolução de problemas.</li>
+  <li><strong>Few-shot prompting</strong> — Mostre 2 ou 3 exemplos do output que você quer. É a forma mais eficaz de calibrar estilo, tom e formato.</li>
+  <li><strong>Role prompting</strong> — Defina um papel específico e detalhado. Quanto mais específico, mais especializada a resposta.</li>
+  <li><strong>Iteração</strong> — Refine em múltiplas rodadas: "Torne 30% mais curto" / "Mais assertivo no segundo parágrafo" / "3 variações desta headline".</li>
+</ol>
+<div class="section-title">3.3 — Os 10 erros mais comuns</div>
+<ol class="num-list">
+  <li>Ser vago demais — sem contexto específico</li>
+  <li>Não definir o formato de saída</li>
+  <li>Não informar o público-alvo</li>
+  <li>Pedir tudo de uma vez em tarefas complexas</li>
+  <li>Não iterar — aceitar a primeira resposta</li>
+  <li>Usar apenas instruções negativas</li>
+  <li>Ignorar o papel do especialista</li>
+  <li>Copiar sem revisar e adaptar à sua voz</li>
+  <li>Não salvar os prompts que funcionam</li>
+  <li>Desistir cedo — refine o prompt, não a ferramenta</li>
+</ol>
+<div class="section-title">Prompts do capítulo 3</div>`,
+prompts:[
+  {num:'15', desc:'Chain of Thought — análise de problema', text:'Antes de me dar a solução, quero que você analise o problema passo a passo: 1) Identifique os elementos-chave da situação, 2) Liste possíveis causas, 3) Avalie cada causa de 1 a 5 por probabilidade, 4) Só então recomende a solução mais provável. O problema é: [descreva].'},
+  {num:'16', desc:'Few-shot — treinando o estilo', text:'Vou te mostrar 3 exemplos do estilo de escrita que quero. Depois, escreva um novo texto no mesmo estilo sobre [tema].\n\nExemplo 1: [cole]\nExemplo 2: [cole]\nExemplo 3: [cole]\n\nAgora escreva sobre [tema] seguindo exatamente esse estilo.'},
+  {num:'17', desc:'Role prompting avançado', text:'Você é uma consultora de comunicação corporativa com 20 anos de experiência, especialista em gestão de crises e comunicação com stakeholders em empresas de capital aberto. Com essa perspectiva, me ajude a [tarefa específica].'},
+]},
+
+{id:4, eyebrow:'Capítulo 4', title:'ChatGPT no trabalho: produtividade de outra dimensão', html:`
+<p class="chap-body">Vamos ser práticos: quais são as tarefas do trabalho que mais consomem seu tempo e que o ChatGPT pode resolver em fração desse tempo?</p>
+<div class="section-title">4.1 — Redação e revisão de documentos</div>
+<p class="section-body">Em vez de escrever do zero, você revisa e refina. O ChatGPT faz o rascunho — você dá o acabamento humano. Economia de 60–80% do tempo.</p>
+<div class="section-title">4.2 — Reuniões: antes, durante e depois</div>
+<ul class="bullet-list">
+  <li><strong>Antes:</strong> prepare pauta, antecipe objeções, defina abertura e fechamento</li>
+  <li><strong>Depois:</strong> transforme anotações brutas em ata profissional em 5 minutos</li>
+</ul>
+<div class="section-title">4.3 — Análise e síntese</div>
+<p class="section-body">Delegue a leitura do volume, fique com as decisões. O ChatGPT lê um documento de 50 páginas e entrega os 3 insights mais importantes em 30 segundos.</p>
+<div class="section-title">4.4 — Planejamento semanal</div>
+<div class="box box-verde"><div class="box-label">Rotina recomendada</div><div class="box-text">Todo domingo à noite, 10 minutos com o ChatGPT planejando a semana. Liste todas as tarefas, compromissos e objetivos. Peça para ele priorizar e distribuir nos dias. Em 4 semanas você terá uma mudança perceptível na sua sensação de controle.</div></div>
+<div class="section-title">Prompts do capítulo 4</div>`,
+prompts:[
+  {num:'20', desc:'Preparação completa para reunião', text:'Vou participar de uma reunião [tipo] com [perfil dos participantes]. Objetivo: [descreva]. Minha posição: [descreva]. Com base nisso: 1) Crie uma pauta objetiva, 2) Liste as 3 perguntas mais estratégicas, 3) Antecipe as principais objeções e como respondê-las, 4) Sugira como abrir e fechar a reunião.'},
+  {num:'21', desc:'Gerar ata a partir de anotações', text:'Aqui estão minhas anotações da reunião de [data] sobre [tema]: [cole suas anotações brutas]. Gere uma ata profissional com: Participantes, Data, Objetivo, Decisões tomadas (com responsável e prazo), Próximos passos (com responsável e prazo), Pontos em aberto. Formato: pronto para enviar por e-mail.'},
+  {num:'26', desc:'Planejamento semanal por impacto', text:'Aqui estão todas as minhas tarefas desta semana: [liste tudo]. Meus objetivos prioritários são: [liste 2-3]. Organize em: 1) Urgente e importante, 2) Importante mas não urgente, 3) Urgente mas não importante, 4) Nem urgente nem importante. Sugira uma ordem de execução para os 5 dias.'},
+]},
+
+{id:5, eyebrow:'Capítulo 5', title:'ChatGPT para estudos: aprenda qualquer coisa em metade do tempo', html:`
+<p class="chap-body">Imagine ter um professor particular disponível 24 horas por dia, em qualquer assunto, que nunca fica impaciente e adapta a explicação ao seu nível. Isso é o ChatGPT aplicado ao aprendizado.</p>
+<div class="section-title">5.1 — O método de Feynman turbinado</div>
+<p class="section-body">Você só entendeu algo de verdade quando consegue explicar de forma simples. O ChatGPT permite praticar isso em tempo real: explique um conceito com suas próprias palavras e peça para ele corrigir as imprecisões.</p>
+<div class="section-title">5.2 — Planos de estudo personalizados</div>
+<p class="section-body">Dê o contexto certo — horas disponíveis, prazo, estilo de aprendizado, nível atual — e receba um currículo completo adaptado à sua vida real.</p>
+<div class="section-title">5.3 — Simulados e flashcards</div>
+<p class="section-body">Crie sob demanda para qualquer tema e nível. O ChatGPT pode gerar questões, corrigir suas respostas e explicar o raciocínio correto — tudo em sequência, como um professor interativo.</p>
+<div class="section-title">5.4 — Aprendizado de idiomas</div>
+<p class="section-body">Conversação, correção gramatical sutil, feedback a cada 5 trocas. Um dos usos mais subestimados e mais poderosos do ChatGPT.</p>
+<div class="section-title">Prompts do capítulo 5</div>`,
+prompts:[
+  {num:'27', desc:'Aprender qualquer conceito do zero', text:'Explique [conceito] como se eu fosse completamente leigo. Use: 1) Uma analogia do cotidiano para introduzir, 2) A explicação real em linguagem simples, 3) Um exemplo prático que eu possa visualizar, 4) As 3 coisas mais importantes para lembrar. Depois me faça 3 perguntas para testar se entendi.'},
+  {num:'29', desc:'Plano de estudos sob medida', text:'Quero aprender [habilidade/tema] do nível [iniciante/intermediário] até o nível [objetivo]. Tenho [X horas por semana] disponíveis. Meu prazo é [X semanas/meses]. Meu estilo de aprendizado é [visual / leitura / prática / misto]. Crie um plano de estudos semanal detalhado com recursos gratuitos, ordem ideal e exercícios práticos.'},
+  {num:'33', desc:'Simulação de entrevista técnica', text:'Você é um entrevistador sênior para a vaga de [cargo] em [tipo de empresa]. Faça uma entrevista realista comigo. Alterne entre: perguntas técnicas sobre [habilidades], perguntas comportamentais no formato STAR e 1 pergunta difícil ou inesperada. Após cada resposta, dê feedback construtivo antes de avançar.'},
+]},
+
+{id:6, eyebrow:'Capítulo 6', title:'ChatGPT para comunicação: e-mails, relatórios e apresentações', html:`
+<p class="chap-body">Comunicação profissional é onde mais tempo é desperdiçado e onde mais impressões são formadas. Um e-mail mal escrito pode custar uma oportunidade.</p>
+<div class="section-title">6.1 — Os e-mails mais difíceis</div>
+<ul class="bullet-list">
+  <li><strong>Cobrança:</strong> direto e claro, sem agressividade, com data limite específica</li>
+  <li><strong>Recusa:</strong> agradeça genuinamente, explique brevemente, deixe a porta aberta</li>
+  <li><strong>Apresentação:</strong> valor antes de pedir algo, CTA de baixo atrito</li>
+  <li><strong>Crise:</strong> reconheça o problema, demonstre controle, informe próximos passos</li>
+</ul>
+<div class="section-title">6.2 — Relatórios que convencem</div>
+<p class="section-body">Um bom relatório não apenas informa — ele guia o leitor a uma conclusão. Estrutura ideal: resumo dos resultados → análise → pontos de atenção → recomendação clara com justificativa.</p>
+<div class="section-title">6.3 — Feedback no formato SBI</div>
+<div class="box box-roxo"><div class="box-label">Método SBI</div><div class="box-text"><strong>Situação:</strong> descreva o contexto específico · <strong>Comportamento:</strong> descreva o que aconteceu (fatos, não julgamentos) · <strong>Impacto:</strong> descreva o efeito que isso teve. Termine com uma pergunta que abre diálogo.</div></div>
+<div class="section-title">Prompts do capítulo 6</div>`,
+prompts:[
+  {num:'34', desc:'E-mail de cobrança (sem soar agressivo)', text:'Preciso enviar um e-mail de cobrança para [destinatário/cargo] sobre [pendência]. Esta é a [1ª / 2ª / 3ª] tentativa. Contexto: [descreva a situação]. Escreva um e-mail que: seja direto e claro sobre a pendência, mantenha o relacionamento, inclua uma data limite específica e um próximo passo concreto. Tom: profissional e firme, sem agressividade.'},
+  {num:'38', desc:'Feedback construtivo no formato SBI', text:'Preciso dar feedback sobre [comportamento/entrega] para [cargo/perfil]. A situação concreta é: [descreva]. O impacto desse comportamento é: [descreva]. Escreva o feedback no formato SBI (Situação, Comportamento, Impacto), seguido de uma pergunta que abre diálogo. Tom: direto, respeitoso e focado em melhoria.'},
+  {num:'39', desc:'Comunicado de crise para stakeholders', text:'Aconteceu [situação de crise]. Preciso comunicar para [público: clientes / equipe / diretoria]. O que sabemos: [fatos]. O que já estamos fazendo: [ações]. Escreva um comunicado que: reconheça o problema sem dramatizar, demonstre controle, informe os próximos passos e mantenha a confiança.'},
+]},
+
+{id:7, eyebrow:'Capítulo 7', title:'ChatGPT para criatividade e criação de conteúdo', html:`
+<p class="chap-body">A IA não cria por você. Ela cria <strong>com</strong> você. A diferença é fundamental. O ChatGPT é o melhor parceiro criativo que existe para superar o bloqueio da página em branco.</p>
+<div class="section-title">7.1 — Brainstorm em duas fases</div>
+<ul class="bullet-list">
+  <li><strong>Fase divergente:</strong> 20 ideias sem filtro, quantidade sobre qualidade, inclua o absurdo</li>
+  <li><strong>Fase convergente:</strong> aprofunde a ideia escolhida — execução, variações, obstáculos, MVP</li>
+</ul>
+<div class="section-title">7.2 — Calendário de conteúdo</div>
+<p class="section-body">30 minutos de planejamento com IA substituem horas de ideação. Defina: plataforma, público, frequência e objetivos. A IA distribui os tipos de post (educativo, emocional, vendas, relacionamento) de forma equilibrada.</p>
+<div class="section-title">7.3 — Três versões de cada post</div>
+<div class="box box-roxo"><div class="box-label">Estratégia de variação</div><div class="box-text">Versão 1: educativo e prático · Versão 2: emocional com storytelling · Versão 3: polêmico que gera debate. As três juntas cobrem todos os perfis de público e maximizam o alcance total.</div></div>
+<div class="section-title">Prompts do capítulo 7</div>`,
+prompts:[
+  {num:'40', desc:'Brainstorm divergente (quantidade)', text:'Me dê 20 ideias para [tema/projeto]. Não filtre por viabilidade agora — quero quantidade e variedade. Inclua ideias convencionais, não convencionais e até absurdas. Depois, destaque as 3 que você considera mais originais e promissoras e explique por quê.'},
+  {num:'42', desc:'Calendário de conteúdo mensal', text:'Crie um calendário de conteúdo para [plataforma] para o mês de [mês]. Nicho: [seu nicho]. Público: [descreva]. Frequência: [X posts por semana]. Para cada post, defina: tema, formato, gancho principal e objetivo (engajamento / educação / venda / relacionamento). Distribua os objetivos de forma equilibrada.'},
+  {num:'44', desc:'Narrativa de marca pessoal', text:'Quero contar minha história profissional de forma que conecte emocionalmente e demonstre autoridade. Minhas informações: [seu histórico, viradas importantes, conquistas, missão atual]. Escreva uma narrativa no formato jornada do herói: situação inicial, desafio, virada, aprendizado, missão atual. Extensão: 400 palavras. Tom: humano e inspirador.'},
+]},
+
+{id:8, eyebrow:'Capítulo 8', title:'ChatGPT avançado: técnicas que os especialistas usam', html:`
+<p class="chap-body">Este capítulo é para quem já usa o ChatGPT com fluência e quer ir além — explorando funcionalidades e técnicas que a maioria dos usuários desconhece.</p>
+<div class="section-title">8.1 — Custom GPTs</div>
+<p class="section-body">Crie versões do ChatGPT com instruções, conhecimento e comportamento customizados. Exemplos poderosos:</p>
+<ul class="bullet-list">
+  <li>GPT com seu guia de estilo — analisa textos segundo suas próprias regras</li>
+  <li>GPT de atendimento — responde dúvidas com base na FAQ da sua empresa</li>
+  <li>GPT de estudo — treinado com seus materiais específicos para uma prova</li>
+  <li>GPT de vendas — usa seu script e objeções mapeadas</li>
+</ul>
+<div class="section-title">8.2 — Encadeamento de prompts</div>
+<p class="section-body">Para projetos grandes, divida em etapas onde o output de cada prompt alimenta o próximo. Exemplo: artigo completo em 6 prompts sequenciais (pesquisa → estrutura → intro → seções → conclusão → revisão). O resultado é muito superior a um único prompt longo.</p>
+<div class="section-title">8.3 — Metaprompts</div>
+<div class="box box-roxo"><div class="box-label">★ Técnica de elite</div><div class="box-text">Em vez de pensar no prompt ideal, peça para a IA pensar por você: "Preciso fazer X. Você conhece as melhores práticas de prompt engineering. Crie o prompt mais eficaz possível para essa tarefa, com papel, contexto, formato e restrições."</div></div>
+<div class="section-title">8.4 — Integrações poderosas</div>
+<table class="compare-table">
+  <tr><th>Ferramenta</th><th>Integração</th><th>Benefício</th></tr>
+  <tr><td>Notion</td><td>Via Zapier</td><td>Salvar outputs automaticamente</td></tr>
+  <tr><td>Gmail</td><td>Extensão</td><td>Redigir e-mails com IA</td></tr>
+  <tr><td>Slack</td><td>Bot no workspace</td><td>Responder com contexto da empresa</td></tr>
+</table>
+<div class="section-title">Prompts do capítulo 8</div>`,
+prompts:[
+  {num:'47', desc:'Análise de planilha com Code Interpreter', text:'[Faça upload do arquivo] Analise esta planilha e me entregue: 1) Resumo das principais métricas (total, média, máximo, mínimo), 2) Tendência dos últimos 3 períodos, 3) O que está puxando os resultados para cima e para baixo, 4) Visualização em gráfico. Explique em linguagem simples, sem termos técnicos.'},
+  {num:'48', desc:'Metaprompt — gerar o melhor prompt', text:'Preciso criar um prompt para que o ChatGPT me ajude a [descreva a tarefa em linhas gerais]. Você conhece as melhores práticas de prompt engineering. Com base no que descrevi, crie o prompt mais eficaz possível, incluindo papel, contexto, formato de saída e restrições. Depois pergunte se quero que você execute o prompt que criou.'},
+  {num:'49', desc:'Advogado do diabo — auditar ideias', text:'Vou te apresentar [uma ideia / plano / decisão]. Quero que você atue como um crítico experiente e cético. Sua missão: encontrar todos os pontos fracos, riscos não considerados, premissas questionáveis e falhas de raciocínio. Seja honesto e direto — não me diga o que quero ouvir. Aqui está: [descreva sua ideia/plano].'},
+]},
+
+{id:9, eyebrow:'Capítulo 9', title:'Segurança, privacidade e limitações que você precisa conhecer', html:`
+<p class="chap-body">Usar o ChatGPT com inteligência significa entender seus limites e riscos. Este capítulo não é para te assustar — é para te deixar em posição de usar a ferramenta com consciência.</p>
+<div class="section-title">9.1 — Protegendo seus dados</div>
+<p class="section-body">Para desativar o uso das suas conversas para treinamento: <strong>seu nome → Configurações → Controles de dados → desative "Melhorar o modelo para todos"</strong>.</p>
+<div class="box box-coral"><div class="box-label">Regra de ouro</div><div class="box-text">Nunca insira no ChatGPT: senhas, tokens de API, CPFs, dados bancários, informações médicas identificáveis ou segredos comerciais. Se precisar analisar dados sensíveis, anonimize antes de colar.</div></div>
+<div class="section-title">9.2 — Gerenciando alucinações</div>
+<ul class="bullet-list">
+  <li>Peça sempre que cite a fonte — e verifique de forma independente</li>
+  <li>Para dados críticos (datas, estatísticas, nomes), confirme em fontes primárias</li>
+  <li>Use o prompt: "Se não tiver certeza sobre algo, diga explicitamente"</li>
+  <li>Prefira GPT-4o com busca na web para informações recentes</li>
+</ul>
+<div class="section-title">9.3 — Ética no uso da IA</div>
+<ul class="bullet-list">
+  <li>Não use IA para criar conteúdo enganoso ou desinformação</li>
+  <li>Revele quando um texto foi gerado por IA em contextos relevantes</li>
+  <li>Não use IA para plagiar trabalhos acadêmicos ou profissionais</li>
+  <li>Respeite direitos autorais — o ChatGPT pode reproduzir trechos protegidos</li>
+</ul>
+<div class="section-title">Prompts do capítulo 9</div>`,
+prompts:[
+  {num:'50', desc:'Pedir transparência sobre limitações', text:'Ao responder esta pergunta, seja explícito sobre: 1) O que você sabe com alta confiança, 2) O que você sabe mas não tem certeza, 3) O que está além da sua data de corte ou conhecimento. Prefiro uma resposta honesta com ressalvas a uma resposta completa mas potencialmente incorreta. Pergunta: [sua pergunta].'},
+]},
+
+{id:10, eyebrow:'Capítulo 10', title:'Seu plano de ação: 30 dias para dominar a IA', html:`
+<p class="chap-body">Conhecimento sem ação é teoria. Este capítulo é um plano de 30 dias, semana a semana, para você sair deste e-book como um usuário profissional. Regra: faça pelo menos uma coisa por dia. Não precisa ser perfeito. Precisa ser consistente.</p>
+<div class="section-title">Semana 1 — Fundação (dias 1–7)</div>
+<ol class="num-list">
+  <li>Criar conta e configurar Custom Instructions</li>
+  <li>Usar o framework CRFE em 3 prompts de trabalho real</li>
+  <li>Criar sua biblioteca de prompts no Notion/Google Docs</li>
+  <li>Usar ChatGPT para planejar sua semana de trabalho</li>
+  <li>Testar o modo de voz no app mobile por 30 min</li>
+  <li>Usar IA para aprender algo novo em 20 min (método Feynman)</li>
+  <li>Revisão: quais foram os 3 usos mais valiosos?</li>
+</ol>
+<div class="section-title">Semana 2 — Produtividade (dias 8–14)</div>
+<ol class="num-list">
+  <li>Transformar anotações brutas de reunião em ata</li>
+  <li>Usar IA para preparar uma reunião importante</li>
+  <li>Redigir 3 e-mails difíceis com auxílio de IA</li>
+  <li>Criar uma apresentação do zero com estrutura de IA</li>
+  <li>Usar análise de prioridades para toda a semana seguinte</li>
+  <li>Medir: quantas horas a IA economizou nesta semana?</li>
+  <li>Compartilhar 1 aprendizado com alguém</li>
+</ol>
+<div class="section-title">Semana 3 — Criatividade (dias 15–21)</div>
+<ol class="num-list">
+  <li>Fazer brainstorm de 20 ideias para um projeto</li>
+  <li>Criar 5 posts para redes sociais de uma vez</li>
+  <li>Escrever sua narrativa de marca pessoal</li>
+  <li>Criar um roteiro de vídeo de 60 segundos</li>
+  <li>Usar IA para revisar algo que você já escreveu</li>
+  <li>Criar um calendário de conteúdo mensal</li>
+  <li>Revisão: quais usos criativos trouxeram mais resultado?</li>
+</ol>
+<div class="section-title">Semana 4 — Avançado (dias 22–30)</div>
+<ol class="num-list">
+  <li>Criar seu primeiro Custom GPT</li>
+  <li>Usar metaprompt para melhorar 3 prompts da biblioteca</li>
+  <li>Aplicar encadeamento em um projeto real</li>
+  <li>Configurar privacidade e revisar regras de segurança</li>
+  <li>Usar IA para criar um plano de aprendizado de 90 dias</li>
+  <li>Auditar uma decisão ou ideia com o prompt do advogado do diabo</li>
+  <li>Ensinar alguém a usar ChatGPT — compartilhe o que aprendeu</li>
+  <li>Montar sua rotina permanente de uso de IA</li>
+  <li>Celebrar: compare onde você estava no dia 1 com hoje</li>
+</ol>
+<div class="box box-verde"><div class="box-label">Rotina diária permanente</div><div class="box-text">Manha (5min): 3 prioridades do dia com ChatGPT · Durante o dia: use ao encontrar qualquer tarefa que consuma mais de 20min · Noite (5min): registre na biblioteca qualquer prompt novo que funcionou · Domingo (15min): planejamento semanal completo com IA</div></div>
+<div class="section-title">Prompts finais</div>`,
+prompts:[
+  {num:'★', desc:'Resumo dos seus aprendizados', text:'Acabei de ler um e-book completo sobre uso profissional do ChatGPT. Os capítulos que mais me impactaram foram [liste]. As 3 técnicas que vou implementar esta semana são [liste]. Meu maior desafio ainda é [descreva]. Com base nisso, crie um plano de implementação personalizado para os próximos 7 dias.'},
+]},
+
+];
+
+let current = 0;
+let done = new Set();
+
+function renderChapter(idx) {
+  const ch = CHAPTERS[idx];
+  let html = '';
+  if(ch.eyebrow) html += `<div class="chap-eyebrow">${ch.eyebrow}</div>`;
+  html += `<div class="chap-title">${ch.title}</div>`;
+  html += ch.html;
+  if(ch.prompts && ch.prompts.length) {
+    ch.prompts.forEach((pr, pi) => {
+      const uid = 'p_'+idx+'_'+pi;
+      html += `<div class="prompt-card">
+        <div class="prompt-header">
+          <span class="prompt-badge">Prompt ${pr.num}</span>
+          <button class="copy-btn" id="btn_${uid}" onclick="copyPrompt('${uid}', this)">
+            <i class="ti ti-copy" style="font-size:13px" aria-hidden="true"></i> Copiar
+          </button>
+        </div>
+        <div class="prompt-desc">${pr.desc}</div>
+        <div class="prompt-text" id="${uid}">${pr.text}</div>
+      </div>`;
+    });
+  }
+  html += `<div class="chap-footer">
+    <button class="mark-btn ${done.has(idx)?'done':''}" id="mark_${idx}" onclick="markDone(${idx})">
+      <i class="ti ti-${done.has(idx)?'check':'circle-check'}" style="font-size:15px" aria-hidden="true"></i>
+      ${done.has(idx)?'Concluído':'Marcar como lido'}
+    </button>
+    <div class="nav-btns">
+      <button class="nav-btn" onclick="goTo(${idx-1})" ${idx===0?'disabled':''}>
+        <i class="ti ti-arrow-left" style="font-size:14px" aria-hidden="true"></i> Anterior
+      </button>
+      <button class="nav-btn" onclick="goTo(${idx+1})" ${idx===CHAPTERS.length-1?'disabled':''}>
+        Próximo <i class="ti ti-arrow-right" style="font-size:14px" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>`;
+  return html;
+}
+
+function goTo(idx) {
+  if(idx < 0 || idx >= CHAPTERS.length) return;
+  document.querySelectorAll('.nav-item').forEach((el,i) => {
+    el.classList.toggle('active', i === idx);
+  });
+  document.getElementById('content-area').innerHTML = renderChapter(idx);
+  document.getElementById('content-area').scrollTop = 0;
+  current = idx;
+}
+
+function markDone(idx) {
+  done.add(idx);
+  const btn = document.getElementById('mark_'+idx);
+  if(btn){ btn.className='mark-btn done'; btn.innerHTML='<i class="ti ti-check" style="font-size:15px" aria-hidden="true"></i> Concluído'; }
+  const chk = document.getElementById('chk-'+idx);
+  if(chk) chk.className = 'nav-check done';
+  const count = done.size;
+  const total = CHAPTERS.length;
+  document.getElementById('prog-fill').style.width = Math.round(count/total*100)+'%';
+  document.getElementById('prog-label').textContent = count+' / '+total;
+}
+
+function copyPrompt(uid, btn) {
+  const el = document.getElementById(uid);
+  if(!el) return;
+  const text = el.innerText;
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.innerHTML = '<i class="ti ti-check" style="font-size:13px" aria-hidden="true"></i> Copiado!';
+    btn.className = 'copy-btn copied';
+    setTimeout(()=>{ btn.innerHTML='<i class="ti ti-copy" style="font-size:13px" aria-hidden="true"></i> Copiar'; btn.className='copy-btn'; }, 2000);
+  }).catch(()=>{
+    btn.innerText = 'Selecione o texto';
+    setTimeout(()=>{ btn.innerHTML='<i class="ti ti-copy" style="font-size:13px" aria-hidden="true"></i> Copiar'; btn.className='copy-btn'; }, 2000);
+  });
+}
+
+goTo(0);
+</script>
